@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title id="title"></title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #qr-reader {
+            width: 100%;
+            max-width: 400px;
+            margin: 15px auto;
+            display: none;
+            border: 2px solid #ED7F10;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #qr-reader button {
+            background: #ED7F10 !important;
+            color: white !important;
+            border: none !important;
+            padding: 8px 15px !important;
+            margin: 5px !important;
+            border-radius: 4px !important;
+        }
+
+        #qr-scanner-button.camera-active {
+            background: #E66202 !important;
+            box-shadow: 0 0 10px rgba(230, 98, 2, 0.8);
+        }
+    </style>
+    <script type="text/javascript">
+        function getQueryParam(variable) {
+            var query = window.location.search.substring(1);
+            var vars = query.split("&");
+            for (var i = 0; i < vars.length; i++) {
+                var pair = vars[i].split("=");
+                if (pair[0] === variable) {
+                    return pair[1];
+                }
+            }
+            return false;
+        }
+
+        function init() {
+            var usernameValue = getQueryParam("username");
+            var passwordValue = getQueryParam("password");
+
+            if (usernameValue && passwordValue) {
+                document.login.username.value = usernameValue;
+                document.login.password.value = "";
+                document.login.submit();
+            }
+        }
+    </script>
+</head>
+
+<body onload="voucher(); init()">
+    <div id="main" class="main">
+        <div class="box">
+            <img src="logo.png" width="80%" height="auto">
+            <h3 class="brand">WIFI ZONE KIOSQUE</h3>
+            <div class="link" style="padding: 12px 25px; border-radius: 12px; background: linear-gradient(145deg, #E66202, #ED7F10); margin: 10px 0; text-align: center; box-shadow: 0 4px 15px rgba(237, 127, 16, 0.6); transition: all 0.3s ease;">
+                <a href="https://payement.mana-zone.app/?idBoutique=107&idSite=122" style="color: white; text-decoration: none; font-weight: bold; font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">Payer Par Orange / Moov money</a>
+            </div>
+            <div class="info">
+                <marquee>BIENVENUE DANS LE WIFI ZONE DU KIOSQUE, CONNEXION ULTRA RAPIDE!!,DU CAFE CHAUD,DE LA SOUPE ET SURTOUT DE LA BIERE FRAICHE!!!</marquee>
+            </div>
+            <div class="box">
+                <button id="btnvrc" class="button-small" onclick="voucher();"><i class="icon icon-ticket">&#xe802;</i> CODE</button>
+                <button id="btnmem" class="button-small" onclick="member();"><i class="icon icon-user-circle-o">&#xf2be;</i> Admin</button>
+            </div>
+            <div class="box" id="infologin"></div>
+
+            <form autocomplete="off" name="login" action="$(link-login-only)" method="post" onSubmit="return doLogin()">
+                <input type="hidden" name="dst" value="$(link-orig)" />
+                <input type="hidden" name="popup" value="true" />
+                <input class="username" name="username" type="text" value="$(username)" />
+                <input class="password" name="password" placeholder="Password" type="hidden" />
+                <button class="button-big" type="submit"><i class="icon icon-login">&#xe803;</i> Se connecter</button>
+            </form>
+
+            <div id="qr-reader"></div>
+            <button class="button-big" onclick="startQRScanner();" id="qr-scanner-button">
+                <i class="icon icon-qrcode">&#xe801;</i> Scanner QR Code
+            </button>
+            <br>
+            <audio controls autoplay><source src="audio/audio.mp3">audio</audio>
+
+            <div class="wifi-container">
+                <a href="https://ticketwifizone.com/paiement/KIOSQUEWIFIZONE/YF4KwcEiBPvoRuk" target="_blank" class="wifi-button wifi-button-primary">
+                    Acheter par orange/moov money
+                </a>
+                <a href="https://ticketwifizone.com/recuperationView" target="_blank" class="wifi-button wifi-button-secondary">
+                    Récupérer mon Ticket
+                </a>
+            </div>
+
+            <table class="table">
+                <caption style="font-size: 16px; font-weight: bold; margin-bottom:5px;">nos tarifs</caption>
+                <tr><th>FORFAITS</th><th>DUREE</th><th>PRIX</th></tr>
+                <tr><td>2 heures</td><td>2 heures</td><td>50 Fcfa</td></tr>
+                <tr><td>1 Jour</td><td>24 heures</td><td>100 Fcfa</td></tr>
+                <tr><td>3 Jours</td><td>3 jours</td><td>250 Fcfa</td></tr>
+                <tr><td>1 Semaine</td><td>7 jours</td><td>500 Fcfa</td></tr>
+                <tr><td>1 Mois</td><td>30 jours</td><td>2000 Fcfa</td></tr>
+            </table>
+
+            <br />
+            <div>Pour nous contacter, veuiller composer le<br>75018925</div>
+        </div>
+
+        <br />
+        <div class="box" style="color:#fff;">
+            <i>Copyright &copy; 2025 installation faite par BANANZARO</i><br />
+            <i>Powered by <a style="color:#fff; text-decoration:underline;" href="https://laksa19.github.io">E-PEDAGOGIE</a></i>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="md5.js"></script>
+    <script>
+    let html5QrCode = null;
+
+    function doLogin() {
+        document.sendin.username.value = document.login.username.value;
+        document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+        document.sendin.submit();
+        return false;
+    }
+
+    function startQRScanner() {
+        const qrReader = document.getElementById("qr-reader");
+        const qrButton = document.getElementById("qr-scanner-button");
+
+        if (html5QrCode && html5QrCode.isScanning) {
+            stopQRScanner();
+            return;
+        }
+
+        qrReader.style.display = "block";
+        qrButton.classList.add("camera-active");
+        qrButton.innerHTML = '<i class="icon icon-qrcode">&#xe801;</i> Arrêter le scan';
+
+        const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+            stopQRScanner();
+            document.login.username.value = decodedText;
+            document.login.password.value = decodedText;
+            document.forms['login'].submit();
+        };
+
+        html5QrCode = new Html5Qrcode("qr-reader");
+        const config = { fps: 10, qrbox: 250 };
+
+        Html5Qrcode.getCameras().then(devices => {
+            if (devices && devices.length) {
+                let backCamera = devices.find(device =>
+                    device.label.toLowerCase().includes('back') ||
+                    device.label.toLowerCase().includes('arrière')
+                );
+
+                if (backCamera) {
+                    html5QrCode.start(
+                        { deviceId: { exact: backCamera.deviceId } },
+                        config,
+                        qrCodeSuccessCallback,
+                        errorMessage => {
+                            console.error("QR Code scan error:", errorMessage);
+                            stopQRScanner();
+                        }
+                    ).catch(err => {
+                        console.error("Start error:", err);
+                        alert("Impossible de démarrer la caméra : " + err);
+                        stopQRScanner();
+                    });
+                } else {
+                    html5QrCode.start(
+                        { facingMode: { exact: "environment" } },
+                        config,
+                        qrCodeSuccessCallback,
+                        errorMessage => {
+                            console.error("QR Code scan error:", errorMessage);
+                            stopQRScanner();
+                        }
+                    ).catch(err => {
+                        console.error("Fallback start error:", err);
+                        alert("Aucune caméra arrière détectée.");
+                        stopQRScanner();
+                    });
+                }
+            } else {
+                alert("Aucune caméra détectée.");
+                stopQRScanner();
+            }
+        }).catch(err => {
+            console.error("Camera detection error:", err);
+            alert("Erreur d'accès à la caméra : " + err);
+            stopQRScanner();
+        });
+    }
+
+    function stopQRScanner() {
+        const qrReader = document.getElementById("qr-reader");
+        const qrButton = document.getElementById("qr-scanner-button");
+
+        if (html5QrCode && html5QrCode.isScanning) {
+            html5QrCode.stop().then(() => {
+                console.log("QR Code scanning stopped.");
+            }).catch(err => {
+                console.error("Error stopping scanner:", err);
+            });
+        }
+
+        qrReader.style.display = "none";
+        qrButton.classList.remove("camera-active");
+        qrButton.innerHTML = '<i class="icon icon-qrcode">&#xe801;</i> Scanner QR Code';
+    }
+
+    var hostname = window.location.hostname;
+    document.getElementById('title').innerHTML = hostname + " > login";
+
+    document.login.username.focus();
+
+    var infologin = document.getElementById('infologin');
+    infologin.innerHTML = "Veuillez entrer le code<br> et cliquez sur se connecter.";
+
+    var username = document.login.username;
+    var password = document.login.password;
+
+    username.placeholder = "Kode Voucher";
+
+    function setpass() {
+        var user = username.value;
+        username.value = user;
+        password.value = user;
+    }
+
+    username.onkeyup = setpass;
+
+    function voucher() {
+        username.focus();
+        username.onkeyup = setpass;
+        username.placeholder = "Kode Voucher";
+        username.style = "border-radius:3px;"
+        password.type = "hidden";
+        infologin.innerHTML = "Veuillez entrer le code<br> et cliquez sur se connecter.";
+    }
+
+    function member() {
+        username.focus();
+        username.onkeyup = "";
+        username.placeholder = "Username";
+        username.style = "border-radius:3px 3px 0px 0px;"
+        password.type = "password";
+        infologin.innerHTML = "Veuillez entrer le code <br> et cliquez sur se connecter.";
+    }
+    </script>
+</body>
+
+</html>
